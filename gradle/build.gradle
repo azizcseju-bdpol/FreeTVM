@@ -1,0 +1,59 @@
+// FreeTV v0.4+ Gradle build (v0.1–v0.3 were built with android/build.sh, manual aapt2/d8).
+// Reuses the canonical sources in ../android (manifest, Java, assets, res) so both
+// build paths share one source tree. Signing uses FreeTV's OWN keystore; the password
+// is read from its 600-perm file at build time and is never written into this file.
+plugins {
+    id 'com.android.application' version '8.5.2'
+}
+
+android {
+    namespace 'com.aziz.freetv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.aziz.freetv'
+        minSdk 26
+        targetSdk 35
+        versionCode 4
+        versionName '0.4'
+        multiDexEnabled true
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../hidden_files/signing/freetv-release.jks')
+            storePassword file('../hidden_files/signing/keystore-password.txt').text.trim()
+            keyAlias 'freetv'
+            keyPassword file('../hidden_files/signing/keystore-password.txt').text.trim()
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile '../android/AndroidManifest.xml'
+            java.srcDirs = ['../android/src']
+            assets.srcDirs = ['../android/assets']
+            res.srcDirs = ['../android/res-src']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+}
